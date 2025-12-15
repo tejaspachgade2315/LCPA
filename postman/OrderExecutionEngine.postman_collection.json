@@ -1,0 +1,73 @@
+{
+  "info": {
+    "name": "Order Execution Engine",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8900" },
+    { "key": "baseWs", "value": "ws://localhost:8900" },
+    { "key": "orderId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Create Market Order",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"market\",\n  \"tokenIn\": \"SOL\",\n  \"tokenOut\": \"USDC\",\n  \"amount\": 1,\n  \"slippageBps\": 100\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/orders/execute",
+          "path": ["api", "orders", "execute"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "try {",
+              "  const json = pm.response.json();",
+              "  if (json && json.orderId) {",
+              "    pm.collectionVariables.set('orderId', json.orderId);",
+              "  }",
+              "} catch (e) {}"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "WebSocket: Order Status",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseWs}}/api/orders/execute/ws?orderId={{orderId}}",
+          "path": ["api", "orders", "execute", "ws"],
+          "query": [
+            { "key": "orderId", "value": "{{orderId}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "WebSocket: Order Status (same path as POST)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseWs}}/api/orders/execute?orderId={{orderId}}",
+          "path": ["api", "orders", "execute"],
+          "query": [
+            { "key": "orderId", "value": "{{orderId}}" }
+          ]
+        }
+      }
+    }
+  ]
+}
